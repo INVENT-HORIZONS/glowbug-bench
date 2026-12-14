@@ -199,10 +199,15 @@ button, input, select, textarea { font: inherit; color: inherit; box-sizing: bor
 .libpop .lib { padding: 4px 8px 10px; }
 .libpop .tiles { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
 .docsec { flex: none; max-height: 46%; overflow-y: auto; }
-.docsec > summary { list-style: none; cursor: pointer; }
-.docsec > summary::-webkit-details-marker { display: none; }
-.docsec > summary .tw { display: inline-block; margin-right: 6px; transition: transform .12s; }
-.docsec[open] > summary .tw { transform: rotate(90deg); }
+.docsec > summary, .projsec > summary, .props > summary { list-style: none; cursor: pointer; }
+.docsec > summary::-webkit-details-marker, .projsec > summary::-webkit-details-marker, .props > summary::-webkit-details-marker { display: none; }
+.docsec > summary .tw, .projsec > summary .tw, .props > summary .tw { display: inline-block; margin-right: 6px; transition: transform .12s; }
+.docsec[open] > summary .tw, .projsec[open] > summary .tw, .props[open] > summary .tw { transform: rotate(90deg); }
+/* Project and Properties fold like Document (Larry, 2026-12-14); a folded section shrinks to its header */
+.props:not([open]) { flex: none; }
+.panel:has(.props:not([open])) .docsec { max-height: none; flex: 1 1 auto; }
+.panel:has(.props:not([open])):has(.docsec:not([open])) .projsec { max-height: none; flex: 1 1 auto; }
+.projsec > summary { position: sticky; top: 0; background: var(--chrome); z-index: 1; }
 .docbody { display: grid; gap: 9px; padding: 0 12px 12px; }
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
 .seg.two { grid-template-columns: 1fr 1fr; }
@@ -485,18 +490,18 @@ button, input, select, textarea { font: inherit; color: inherit; box-sizing: bor
   <div class="libpop" id="libPop" role="dialog" aria-label="Parts gallery" hidden><div class="libpop-h"><span id="libPopT">Parts</span><button id="libPopX" title="Close (Esc)" aria-label="Close the gallery">×</button></div><div class="lib" id="lib"></div></div>
 
   <aside class="panel" id="panel" aria-label="Project">
-    <section class="sec">
-      <div class="sec-head"><span>Project</span><span class="sec-btns"><button id="bAddSheet" title="Add a sheet">+ Sheet</button><button id="pnlHide" class="pnl-hide" title="Hide this panel (Home › Panel, or the tab at the left edge of the sheet brings it back)" aria-label="Hide the panel">«</button></span></div>
+    <details class="sec projsec" id="projSec" open>
+      <summary class="sec-head"><span><span class="tw">▸</span>Project</span><span class="sec-btns"><button id="bAddSheet" title="Add a sheet">+ Sheet</button><button id="pnlHide" class="pnl-hide" title="Hide this panel (Home › Panel, or the tab at the left edge of the sheet brings it back)" aria-label="Hide the panel">«</button></span></summary>
       <div class="tree" id="sheets" role="tree" aria-label="Project schematics"></div>
-    </section>
+    </details>
     <details class="sec docsec" id="docSec" open>
       <summary class="sec-head"><span><span class="tw">▸</span><span id="docTitle">Document</span></span><span id="docSize"></span></summary>
       <div class="docbody" id="docBody"></div>
     </details>
-    <section class="sec props" id="props" aria-label="Properties">
-      <div class="sec-head"><span>Properties</span></div>
+    <details class="sec props" id="props" aria-label="Properties" open>
+      <summary class="sec-head"><span><span class="tw">▸</span>Properties</span></summary>
       <div class="body" id="propBody"></div>
-    </section>
+    </details>
   </aside>
   <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="Resize the project panel" tabindex="0"></div>
 
@@ -2585,6 +2590,10 @@ function renderDoc() {
   if (docFocus && $(docFocus)) { $(docFocus).focus(); docFocus = null; }
 }
 $('docSec').addEventListener('toggle', () => lsSet('gs.docOpen', $('docSec').open));
+$('projSec').addEventListener('toggle', () => lsSet('gs.projOpen', $('projSec').open));
+$('props').addEventListener('toggle', () => { lsSet('gs.propsOpen', $('props').open); if ($('props').open) { propsSig = ''; renderProps(); } });
+// buttons in the Project header (+ Sheet, «) must not fold the section
+document.querySelector('#projSec .sec-btns').addEventListener('click', e => e.preventDefault());
 $('logoIn').onchange = async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }).catch(() => null);
@@ -3206,7 +3215,7 @@ function onDouble(raw) {
   if (t.k === 'pin') { editPin(t.o, t.pin); return; }
   if (t.k === 'label') { editInPlace(t.o, t.field); return; }
   if (t.k === 'part') { partDialog(t.o); return; }
-  if (t.k === 'text') { const f = $('tTxt') || $('tExpr'); if (f) { f.focus(); if (f.select) f.select(); } }
+  if (t.k === 'text') { $('props').open = true; const f = $('tTxt') || $('tExpr'); if (f) { f.focus(); if (f.select) f.select(); } }
 }
 function blockAt(p) {
   const inBox = b => b && p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
@@ -3636,13 +3645,13 @@ function textFmt(k) {
 function addQty(p) {
   snapshot(); const t = { id: uid(), x: p[0], y: p[1], text: '', expr: [], size: 18, tone: 'ink' };
   sheet.texts.push(t); sel.clear(); sel.add(t.id); setMode('select'); render(); changed();
-  setTimeout(() => { const f = $('tExpr'); if (f) f.focus(); }, 0);
+  $('props').open = true; setTimeout(() => { const f = $('tExpr'); if (f) f.focus(); }, 0);
   setMsg('Polynomial placed: type it in Properties. ↑ superscript, ↓ subscript, Tab back to normal. Drag it into place.');
 }
 function addText(p) {
   snapshot(); const t = { id: uid(), x: p[0], y: p[1], text: 'Text', size: 12, tone: 'ink' };
   sheet.texts.push(t); sel.clear(); sel.add(t.id); setMode('select'); render(); changed();
-  setTimeout(() => { const ta = $('tTxt'); if (ta) { ta.focus(); ta.select(); } }, 0);   // after the click's own focus change, so typing goes straight into the box
+  $('props').open = true; setTimeout(() => { const ta = $('tTxt'); if (ta) { ta.focus(); ta.select(); } }, 0);   // after the click's own focus change, so typing goes straight into the box
 }
 
 /* ---- wires ---- */
@@ -4372,6 +4381,8 @@ new ResizeObserver(() => { for (const el of $('view').querySelectorAll('.inst[da
    ===================================================================== */
 showGrid = lsGet('gs.grid', true); showHooks = lsGet('gs.hooks', true); setShadow(lsGet('gs.shadow', true) !== false);
 $('docSec').open = lsGet('gs.docOpen', true);
+$('projSec').open = lsGet('gs.projOpen', true);
+$('props').open = lsGet('gs.propsOpen', true);
 $('bGrid').setAttribute('aria-pressed', showGrid); $('bHooks').setAttribute('aria-pressed', showHooks);
 const fresh = location.hash === '#fresh';     // safe start: open the example and skip saved work
 const cur = fresh ? null : lsGet('gs.current', null);

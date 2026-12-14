@@ -472,7 +472,7 @@ details.sec:not([open]) { flex: none; }   /* folded sections stack at the top, o
   <header class="toolbar ribbon" id="ribbon" aria-label="Ribbon">
     <div class="rb-top">
       <span class="brand"><i></i><span>Glowbug Bench</span></span>
-      <div class="rb-tabs" role="tablist" aria-label="Ribbon tabs"><button class="rb-tab" role="tab" id="rt-home" data-tab="home" aria-controls="rp-home" aria-selected="false" title="Double-click to fold or unfold the ribbon">Home</button><button class="rb-tab" role="tab" id="rt-parts" data-tab="parts" aria-controls="rp-parts" aria-selected="false" title="Double-click to fold or unfold the ribbon">Parts</button><button class="rb-tab" role="tab" id="rt-inst" data-tab="inst" aria-controls="rp-inst" aria-selected="false" title="Double-click to fold or unfold the ribbon">Instruments</button><button class="rb-tab" role="tab" id="rt-doc" data-tab="doc" aria-controls="rp-doc" aria-selected="false" title="Double-click to fold or unfold the ribbon">Document</button><button class="rb-tab" role="tab" id="rt-present" data-tab="present" aria-controls="rp-present" aria-selected="false" title="Double-click to fold or unfold the ribbon">Present</button></div>
+      <div class="rb-tabs" role="tablist" aria-label="Ribbon tabs"><button class="rb-tab" role="tab" id="rt-home" data-tab="home" aria-controls="rp-home" aria-selected="false" title="Double-click to fold or unfold the ribbon">Home</button><button class="rb-tab" role="tab" id="rt-parts" data-tab="parts" aria-controls="rp-parts" aria-selected="false" title="Double-click to fold or unfold the ribbon">Components</button><button class="rb-tab" role="tab" id="rt-inst" data-tab="inst" aria-controls="rp-inst" aria-selected="false" title="Double-click to fold or unfold the ribbon">Instruments</button><button class="rb-tab" role="tab" id="rt-doc" data-tab="doc" aria-controls="rp-doc" aria-selected="false" title="Double-click to fold or unfold the ribbon">Document</button><button class="rb-tab" role="tab" id="rt-present" data-tab="present" aria-controls="rp-present" aria-selected="false" title="Double-click to fold or unfold the ribbon">Present</button></div>
       <span class="tb-spacer"></span>
       <button class="tb rb-gear" id="bSettings" title="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10.3 2.5h3.4l.5 2.6a7.5 7.5 0 0 1 1.9 1.1l2.5-.9 1.7 2.9-2 1.8a7.6 7.6 0 0 1 0 2.2l2 1.8-1.7 2.9-2.5-.9a7.5 7.5 0 0 1-1.9 1.1l-.5 2.6h-3.4l-.5-2.6a7.5 7.5 0 0 1-1.9-1.1l-2.5.9-1.7-2.9 2-1.8a7.6 7.6 0 0 1 0-2.2l-2-1.8 1.7-2.9 2.5.9a7.5 7.5 0 0 1 1.9-1.1z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
@@ -488,7 +488,7 @@ details.sec:not([open]) { flex: none; }   /* folded sections stack at the top, o
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
     <input type="file" id="logoIn" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
   </header>
-  <div class="libpop" id="libPop" role="dialog" aria-label="Parts gallery" hidden><div class="libpop-h"><span id="libPopT">Parts</span><button id="libPopX" title="Close (Esc)" aria-label="Close the gallery">×</button></div><div class="lib" id="lib"></div></div>
+  <div class="libpop" id="libPop" role="dialog" aria-label="Components gallery" hidden><div class="libpop-h"><span id="libPopT">Components</span><button id="libPopX" title="Close (Esc)" aria-label="Close the gallery">×</button></div><div class="lib" id="lib"></div></div>
 
   <aside class="panel" id="panel" aria-label="Project">
     <details class="sec projsec" id="projSec" open>
@@ -2660,7 +2660,7 @@ function renderLib() {
     } else body = `<div class="tiles">${items.map(tile).join('')}</div>`;
     return only ? body : `<details class="cat" data-cat="${cat}"${open}><summary>${CAT_LABEL[cat] || cat}<small>${items.length}</small></summary>${body}</details>`;
   }).join('') || (pop ? `<p class="props empty" style="padding:8px">No part matches “${esc(q)}”.</p>` : '');
-  if (pop) $('libPopT').textContent = q ? `Parts matching “${q}”` : CAT_LABEL[galCat] || galCat;
+  if (pop) $('libPopT').textContent = q ? `Components matching “${q}”` : CAT_LABEL[galCat] || galCat;
   $('partCount').textContent = q ? `${partTotal(q)} found` : `${partTotal('')} parts`;
 }
 // The gallery (Larry's Parts tab): galCat is the category whose button opened it; a search shows every category. Picking a tile

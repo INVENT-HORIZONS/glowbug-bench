@@ -10,7 +10,7 @@ The owner is Larry Higley (GitHub: INVENT-HORIZONS). The app started as the sche
    - Load it in Playwright with `#fresh` and confirm there are no page errors.
    - For new or changed symbols, render them large and look at them.
 3. Artifact page: TBD. Do NOT publish to the Glow Schematic artifact (https://claude.ai/artifact/TXfk5HSDnztvJHS7N3ty3j); this project is a separate copy. When it gets its own page, keep the declared capabilities `db`, `downloads` and `user`. Saved projects live in the artifact database at `data/users/<uid>/<projectId>`.
-4. The working copy lives on Larry's computer at `C:\Users\Owner\Documents\CLAUDE\glowbug bench\glowbug-bench.html`. Do not overwrite the Glow Schematic copy in the newsletter folder.
+4. The working copy lives on Larry's computer at `C:\Users\Owner\Documents\CLAUDE\glowbug bench\glowbug-bench.html`. Do not overwrite the Glow Schematic copy in the newsletter folder. Write the HTML there with `device_commit_files` using the `fileUuid` from the SendUserFile call, not the outputs `stagedPath`: twice on 2026-12-14 the stagedPath write left the previous version on his computer. Then stage the file back and `cmp` it to confirm.
 5. Send him the file as a download, because he uses it at work too.
 6. Commit and push to `main` on https://github.com/INVENT-HORIZONS/glowbug-bench, authored as `Larry Higley <lahigley1965@gmail.com>`.
    - NEVER push to https://github.com/INVENT-HORIZONS/glowSchematic; this project was copied from it.

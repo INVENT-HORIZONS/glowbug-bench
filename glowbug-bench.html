@@ -122,6 +122,14 @@ button, input, select, textarea { font: inherit; color: inherit; box-sizing: bor
 
 /* ---------- left panel ---------- */
 .panel { grid-area: panel; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--chrome); }
+/* panel fold (Larry, 2026-12-14): « in the Project header hides the panel, the tab on the sheet's left edge brings it back */
+.sec-btns { display: flex; gap: 4px; align-items: center; }
+.sec-head button.pnl-hide { padding: 0 6px; font: 600 13px/18px var(--font-ui); }
+.pnl-show { display: none; position: absolute; left: 0; top: 14px; z-index: 34; flex-direction: column; align-items: center; gap: 6px; width: 24px; padding: 8px 0 10px;
+  border: 1px solid var(--line); border-left: none; border-radius: 0 6px 6px 0; background: var(--chrome); color: var(--fg); cursor: pointer; box-shadow: 3px 3px 8px rgba(0,0,0,.25); font: 600 13px var(--font-ui); }
+.pnl-show:hover { background: var(--chrome-2); }
+.pnl-show-t { writing-mode: vertical-rl; font: 600 11px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.app.panel-hidden .pnl-show { display: flex; }
 .split { grid-area: split; cursor: col-resize; background: var(--chrome); border-right: 1px solid var(--line); border-left: 1px solid var(--line); }
 .split:hover, .split.drag { background: var(--accent); }
 .sec { border-bottom: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
@@ -461,7 +469,7 @@ button, input, select, textarea { font: inherit; color: inherit; box-sizing: bor
 
   <aside class="panel" id="panel" aria-label="Project">
     <section class="sec">
-      <div class="sec-head"><span>Project</span><button id="bAddSheet" title="Add a sheet">+ Sheet</button></div>
+      <div class="sec-head"><span>Project</span><span class="sec-btns"><button id="bAddSheet" title="Add a sheet">+ Sheet</button><button id="pnlHide" class="pnl-hide" title="Hide this panel (Home › Panel, or the tab at the left edge of the sheet brings it back)" aria-label="Hide the panel">«</button></span></div>
       <div class="tree" id="sheets" role="tree" aria-label="Project schematics"></div>
     </section>
     <details class="sec docsec" id="docSec" open>
@@ -481,6 +489,7 @@ button, input, select, textarea { font: inherit; color: inherit; box-sizing: bor
   <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="Resize the project panel" tabindex="0"></div>
 
   <main class="view" id="view">
+    <button class="pnl-show" id="pnlShow" title="Show the project panel" aria-label="Show the project panel"><span>»</span><span class="pnl-show-t">Panel</span></button>
     <svg id="svg" xmlns="http://www.w3.org/2000/svg" aria-label="Schematic sheet">
       <defs>
         <!-- Hover shadow (Larry, 2026-11-07): the instrument cards' drop shadow, down and to the right, on everything drawn on the sheet:
@@ -3702,9 +3711,13 @@ $('bHooks').onclick = () => { showHooks = !showHooks; $('bHooks').setAttribute('
 $('bPanel').onclick = () => {
   const app = $('app'), narrow = matchMedia('(max-width: 520px)').matches;
   if (narrow) { app.classList.toggle('panel-open'); $('bPanel').setAttribute('aria-pressed', app.classList.contains('panel-open')); }
-  else { app.classList.toggle('panel-hidden'); $('bPanel').setAttribute('aria-pressed', !app.classList.contains('panel-hidden')); }
+  else { app.classList.toggle('panel-hidden'); $('bPanel').setAttribute('aria-pressed', !app.classList.contains('panel-hidden')); lsSet('gs.panelHidden', app.classList.contains('panel-hidden')); }
   setTimeout(applyView, 0);
 };
+$('pnlHide').onclick = () => { if (!$('app').classList.contains('panel-hidden')) $('bPanel').click(); };
+$('pnlShow').onclick = () => { if ($('app').classList.contains('panel-hidden')) $('bPanel').click(); };
+$('pnlShow').addEventListener('pointerdown', e => e.stopPropagation());
+if (lsGet('gs.panelHidden', false) && !matchMedia('(max-width: 520px)').matches) { $('app').classList.add('panel-hidden'); $('bPanel').setAttribute('aria-pressed', false); }
 
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea, select')) return;
